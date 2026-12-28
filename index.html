@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GRE exam map</title>
+<meta name="description" content="A collapsible mind map of the whole GRE General Test, with rules, traps and practice questions for every topic.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc629">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GRE map">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <h1>GRE map</h1>
+ <div id="find"><input id="q" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off" autocorrect="off"><div id="hits"></div></div>
+</header>
+<main id="map" aria-label="Mind map. Arrow keys move between topics.">
+ <div id="world"><svg id="wires" width="1" height="1" aria-hidden="true"></svg><div id="nodes"></div></div>
+ <div id="tools"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">–</button><button id="fit">Fit</button><button id="all" aria-label="Expand all">Expand</button><button id="fold" aria-label="Collapse all">Collapse</button></div>
+</main>
+<aside id="side" aria-label="Details"><div id="grab"><span id="gt"></span><button id="close">Close</button></div><div id="body"></div></aside>
+<script src="data/helpers.js"></script>
+<script src="data/verbal.js"></script>
+<script src="data/quant1.js"></script>
+<script src="data/quant2.js"></script>
+<script src="data/writing.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

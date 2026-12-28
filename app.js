@@ -3,7 +3,7 @@ const phone=matchMedia('(max-width:860px)');
 const N={};
 (function walk(n,p,d,h){n.p=p;n.lvl=d;n.h=n.hue||h;N[n.id]=n;n.kids?.forEach(k=>walk(k,n,d+1,n.h))})(GRE,null,0,'');
 const under=n=>n.kids?n.kids.flatMap(under):[n];
-let open=new Set(['gre']), cur='gre', cam={x:0,y:0,k:1}, vis=[];
+let open=new Set(['gre']), cur='gre', cam={x:0,y:0,k:1}, vis=[], info=false;
 
 /* ---------- questions: parse once, and shuffle word options so letters give nothing away ---------- */
 const LET='ABCDEFGHI';
@@ -86,6 +86,7 @@ function result(box,x,right,tried=true){
   box.querySelector('.why').innerHTML=`<p class="${right?'good':'bad'}">${right?'Correct':'Not quite'}${x.O.length?'':`. The answer is ${x.a}`}</p><p>${x.w}</p><button class="btn lt" data-again>Try again</button>`;
 }
 function panel(){
+  info=false;
   const n=N[cur], path=[];for(let p=n.p;p;p=p.p)path.unshift(p.t);
   side.style.setProperty('--c',n.h?`var(--${n.h})`:'var(--ink)');
   let h=`<h2>${n.t}</h2>`;
@@ -112,7 +113,9 @@ function panel(){
   body.dataset.path=path.join(' › ');title();
 }
 function title(){const o=side.classList.contains('open');$('gt').textContent=o?body.dataset.path:N[cur].t;$('close').textContent=o?'Close':'Details'}
-function sheet(o,full=false){side.classList.toggle('open',o);side.classList.toggle('full',o&&full);side.style.height='';title()}
+/* exam info shares the panel but is not a topic; closing it brings the current topic back */
+function showInfo(){info=true;side.style.setProperty('--c','var(--ink)');body.innerHTML=INFO;body.scrollTop=0;body.dataset.path='About the exam';sheet(true,true);settle(()=>show(N[cur]))}
+function sheet(o,full=false){if(!o&&info)panel();side.classList.toggle('open',o);side.classList.toggle('full',o&&full);side.style.height='';title()}
 /* the sheet's height animates on phones, so wait for it before centring */
 const settle=f=>phone.matches?setTimeout(f,280):f();
 
@@ -146,6 +149,7 @@ function pick(id,{toggle=false,reveal=false,keep=false}={}){
 }
 
 /* ---------- controls ---------- */
+$('info').onclick=()=>info?$('close').click():showInfo();
 $('close').onclick=()=>{sheet(!side.classList.contains('open'));settle(()=>show(N[cur]))};
 { /* drag the sheet between its three heights */
   const g=$('grab');let y0=0,h0=0,on=false,mv=false;
@@ -167,9 +171,9 @@ const strip=s=>s.replace(/<[^>]+>/g,'').toLowerCase();
 find.oninput=()=>{
   const s=find.value.trim().toLowerCase();if(!s){$('hits').innerHTML='';return}
   const r=Object.values(N).map(n=>{const t=n.t.toLowerCase();return[n,t.startsWith(s)?3:t.includes(s)?2:strip([n.what,n.sum,...(n.need||[]),...(n.rules||[]),...(n.do||[]),n.trap].join(' ')).includes(s)?1:0]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,12);
-  $('hits').innerHTML=r.map(([n])=>`<button data-id="${n.id}">${n.t}<small>${n.p?n.p.t:''}</small></button>`).join('')||'<p>No topic matches. Try a shorter word.</p>';
+  $('hits').innerHTML=r.map(([n])=>`<button data-id="${n.id}">${n.t}<small>${n.p?n.p.t:''}</small></button>`).join('')+(strip(INFO).includes(s)?'<button data-info>Exam info<small>Format, marks, centres, mocks, fees</small></button>':'')||'<p>No topic matches. Try a shorter word.</p>';
 };
-$('hits').onclick=e=>{const b=e.target.closest('button');if(b){find.value='';$('hits').innerHTML='';find.blur();pick(b.dataset.id,{reveal:true})}};
+$('hits').onclick=e=>{const b=e.target.closest('button');if(b){find.value='';$('hits').innerHTML='';find.blur();'info'in b.dataset?showInfo():pick(b.dataset.id,{reveal:true})}};
 find.onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click();if(e.key==='Escape'){find.value='';$('hits').innerHTML=''}};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#find'))$('hits').innerHTML=''});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target!==find&&side.classList.contains('open')){sheet(false);settle(()=>show(N[cur]))}});

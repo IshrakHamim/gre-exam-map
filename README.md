@@ -9,6 +9,7 @@ A collapsible mind map of the whole GRE General Test: Verbal, Quant and Writing,
 ## Files
 
 - `data/` holds all the content: `verbal.js`, `quant1.js`, `quant2.js`, `writing.js`. `helpers.js` explains the format.
+- `data/info.js` is the “Exam info” page: format, marks, Dhaka test centres, mocks, fees and ID, with the date it was checked.
 - `index.html`, `style.css`, `app.js` draw the map. There is no build step.
 - `sw.js` keeps a copy for offline use.
 
